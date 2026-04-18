@@ -1,52 +1,138 @@
-import React from "react";
+import { motion } from "framer-motion";
+import { useNavigate, useParams } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
+import { useState, useEffect } from "react";
 
-const destinations = [
-  {
-    name: "Lalibela",
-    image: "https://images.unsplash.com/photo-1610474724186-d8a2b3e74b6b",
-  },
-  {
-    name: "Simien Mountains",
-    image: "https://images.unsplash.com/photo-1617813989515-fc21d4b0e28b",
-  },
-  {
-    name: "Danakil Depression",
-    image: "https://images.unsplash.com/photo-1603199069483-5a8ecb0b8e7f",
-  },
-  {
-    name: "Lake Tana",
-    image: "https://images.unsplash.com/photo-1550258987-190a2d41a8ba",
-  },
-];
+export default function Destinations({ places = [] }) {
+  const navigate = useNavigate();
+const { name: country } = useParams();
+  const [favorites, setFavorites] = useState([]);
 
-export default function Destinations() {
-  return (
-    <section className="py-20 bg-gray-100">
-      <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-4xl font-bold text-center mb-12">
-          Top Destinations
-        </h2>
+useEffect(() => {
+  const fetchFavorites = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-          {destinations.map((dest, idx) => (
-            <div
-              key={idx}
-              className="relative rounded-xl overflow-hidden shadow-lg cursor-pointer hover:scale-105 transform transition"
-            >
-              <img
-                src={dest.image}
-                alt={dest.name}
-                className="w-full h-64 object-cover"
-              />
-              <div className="absolute bottom-0 left-0 right-0 bg-black/50 p-4">
-                <h3 className="text-white text-lg font-semibold">
-                  {dest.name}
-                </h3>
-              </div>
-            </div>
-          ))}
-        </div>
+    if (!user) return;
+
+    const { data } = await supabase
+      .from("favorites")
+      .select("destination");
+
+    if (data) {
+      setFavorites(data.map((f) => f.destination));
+    }
+  };
+
+  fetchFavorites();
+}, []);
+
+const handleFavorite = async (place) => {
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Login first");
+    return;
+  }
+
+  const isSaved = favorites.includes(place.name);
+
+  if (isSaved) {
+    
+    const { error } = await supabase
+      .from("favorites")
+      .delete()
+      .eq("destination", place.name)
+      .eq("user_id", user.id);
+
+    if (!error) {
+      setFavorites(favorites.filter((f) => f !== place.name));
+    }
+
+  } else {
+    // ✅ ADD
+    const { error } = await supabase.from("favorites").insert({
+      user_id: user.id,
+      destination: place.name,
+      country: country,
+    });
+
+    if (!error) {
+      setFavorites([...favorites, place.name]);
+    }
+  }
+};
+
+  if (!places || places.length === 0) {
+   return (
+      <div className="text-center text-gray-500">
+        No destinations available.
       </div>
-    </section>
+    );
+  };
+  return (
+    <div>
+      <h2 className="text-2xl font-bold mb-6">Top Destinations</h2>
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {places.map((place) => (
+          <motion.div
+            key={place.id} // ✅ use DB id
+            whileHover={{ scale: 1.03 }}
+            className="rounded-xl overflow-hidden shadow-lg bg-white"
+          >
+            <div className="relative">
+  <img
+    src={place.image}
+    alt={place.name}
+    className="w-full h-48 object-cover"
+  />
+
+  {/* ❤️ FAVORITE BUTTON */}
+  <button
+  onClick={() => handleFavorite(place)}
+  className={`absolute top-3 right-3 p-2 rounded-full shadow transition ${
+    favorites.includes(place.name)
+      ? "bg-red-500 text-white"
+      : "bg-white/80"
+  }`}
+>
+  {favorites.includes(place.name) ? "❤️" : "🤍"}
+</button>
+</div>
+
+            <div className="p-4 space-y-2">
+              <h3 className="text-lg font-semibold">{place.name}</h3>
+
+              <p className="text-yellow-500">
+                ⭐ {place.rating}
+              </p>
+
+              <p className="text-green-600 font-bold">
+                ${place.price}
+              </p>
+
+              <button
+                onClick={() =>
+                  navigate(`/booking/${place.country}/${place.name}`, {
+                    state: { place },
+                  })
+                }
+                className="mt-3 w-full bg-black text-white py-2 rounded-lg"
+              >
+                Book Now
+              </button>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      {places.map((place, index) => (
+  <div key={index}>
+    
+    {/* other stuff */}
+
+  </div>
+))}
+  ;  
+    </div>
   );
 }

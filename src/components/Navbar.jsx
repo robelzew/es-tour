@@ -1,62 +1,92 @@
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+ 
+  const [user, setUser] = useState(null);
+  
+  useEffect(() => {
+  // get current user
+  supabase.auth.getUser().then(({ data }) => {
+    setUser(data.user);
+  });
 
+  // listen for login/logout changes
+  const { data: listener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setUser(session?.user || null);
+    }
+  );
+
+  return () => {
+    listener.subscription.unsubscribe();
+  };
+}, []);
   return (
-    <nav className="fixed w-full z-50 bg-black/30 backdrop-blur-md text-white">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <div className="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-white/70 border-b">
+
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
 
         {/* Logo */}
-        <h1 className="text-2xl font-bold tracking-wide cursor-pointer">
-          ES Tour
+        <h1
+          onClick={() => navigate("/")}
+          className="text-xl font-bold cursor-pointer"
+        >
+          ES Tour 🌍
         </h1>
 
-        {/* Desktop Menu */}
-        <ul className="hidden md:flex gap-8 font-medium">
-          <li className="hover:text-yellow-400 transition cursor-pointer">Home</li>
-          <li className="hover:text-yellow-400 transition cursor-pointer">Destinations</li>
-          <li className="hover:text-yellow-400 transition cursor-pointer">Tours</li>
-          <li className="hover:text-yellow-400 transition cursor-pointer">Contact</li>
-        </ul>
+        {/* Right side */}
+        <div className="flex gap-6 text-sm items-center">
 
-        {/* Buttons */}
-        <div className="hidden md:flex gap-4">
-          <button className="px-4 py-2 border border-white rounded-lg hover:bg-white hover:text-black transition">
-            Login
-          </button>
-          <button className="px-4 py-2 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition">
-            Sign Up
-          </button>
-        </div>
+  {/* ALWAYS VISIBLE */}
+  <span onClick={() => navigate("/about")} className="cursor-pointer">
+    About
+  </span>
+  <span onClick={() => navigate("/contact")} className="cursor-pointer">
+    Contact
+  </span>
 
-        {/* Mobile Icon */}
-        <div className="md:hidden">
-          {open ? (
-            <X size={28} onClick={() => setOpen(false)} className="cursor-pointer" />
-          ) : (
-            <Menu size={28} onClick={() => setOpen(true)} className="cursor-pointer" />
-          )}
+  {user ? (
+    <>
+      <span className="font-semibold">
+        👋 {user.user_metadata?.full_name || "User"}
+      </span>
+
+      {/* ✅ SHOW ONLY WHEN LOGGED IN */}
+      <span
+        onClick={() => navigate("/dashboard")}
+        className="cursor-pointer hover:text-gray-500"
+      >
+        Dashboard
+      </span>
+
+      <span
+        onClick={async () => {
+          await supabase.auth.signOut();
+          window.location.reload();
+        }}
+        className="cursor-pointer text-red-500"
+      >
+        Logout
+      </span>
+    </>
+  ) : (
+    <>
+      <span onClick={() => navigate("/login")} className="cursor-pointer">
+        Login
+      </span>
+      <span onClick={() => navigate("/signup")} className="cursor-pointer">
+        Sign Up
+      </span>
+    </>
+  )}
+
+</div>
+
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {open && (
-        <div className="md:hidden bg-black/90 px-6 py-4 space-y-4 text-center">
-          <p className="hover:text-yellow-400">Home</p>
-          <p className="hover:text-yellow-400">Destinations</p>
-          <p className="hover:text-yellow-400">Tours</p>
-          <p className="hover:text-yellow-400">Contact</p>
-
-          <button className="w-full border border-white py-2 rounded-lg">
-            Login
-          </button>
-          <button className="w-full bg-yellow-500 py-2 rounded-lg">
-            Sign Up
-          </button>
-        </div>
-      )}
-    </nav>
+    
   );
 }

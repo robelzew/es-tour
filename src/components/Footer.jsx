@@ -1,16 +1,49 @@
 import React from "react";
 
-export default function Footer() {
+  export default function Footer() {
   return (
-    <footer className="bg-black text-gray-400 py-6 mt-10">
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
-        <p>&copy; 2026 ES Tour. All rights reserved.</p>
-        <div className="flex gap-4 mt-4 md:mt-0">
-          <a href="#" className="hover:text-white">Facebook</a>
-          <a href="#" className="hover:text-white">Instagram</a>
-          <a href="#" className="hover:text-white">Twitter</a>
+    <div className="bg-black text-white p-10 mt-20">
+
+      <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6">
+
+        <div>
+          <h2 className="text-xl font-bold">ES Tour 🌍</h2>
+          <p className="text-gray-400">
+            Explore the world with us.
+          </p>
         </div>
+
+        <div>
+          <h3 className="font-semibold mb-2">Follow Us</h3>
+
+          <div className="flex gap-4">
+
+            <a
+              href="https://www.instagram.com/explore/tags/travel/"
+              target="_blank"
+            >
+              Instagram
+            </a>
+
+            <a
+              href="https://www.tiktok.com/search?q=travel"
+              target="_blank"
+            >
+              TikTok
+            </a>
+
+            <a
+              href="https://twitter.com/search?q=travel"
+              target="_blank"
+            >
+              Twitter
+            </a>
+
+          </div>
+
+        </div>
+
       </div>
-    </footer>
+    </div>
   );
 }
